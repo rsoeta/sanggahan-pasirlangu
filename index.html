@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surat Keterangan Sanggahan - Desa Pasirlangu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* dasar untuk HP; layar lebar diatur di @media */
+*{box-sizing:border-box}body{margin:0;background:#eef2f0;font:12px/1.5 Outfit,system-ui,sans-serif;color:#1d2a24}
+main{max-width:720px;margin:auto;padding:12px}
+header{background:#0b6b45;color:#fff;padding:18px;border-radius:12px;text-align:center}header img{height:80px;display:block;margin:0 auto 8px}h1{font-size:16px;line-height:1.3;margin:0 0 4px}
+fieldset{border:0;background:#fff;border-radius:12px;margin:12px 0;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+legend{float:left;grid-column:1/-1;font-weight:700;color:#0b6b45}
+label{display:grid;gap:5px;align-content:start}small{color:#5b6b63;font-size:11px}
+input,select{width:100%;min-height:48px;padding:10px;border:1px solid #c5d0ca;border-radius:8px;font:inherit;background:#fff}
+.cek{display:flex;gap:10px;align-items:center;min-height:40px}.cek input{width:22px;min-height:22px;flex:none}
+button{width:100%;min-height:50px;border:0;border-radius:8px;background:#0b6b45;color:#fff;font:600 12px Outfit,system-ui,sans-serif}
+button.kedua{background:#e3efe9;color:#0b6b45}button:disabled{opacity:.6}#pesan{text-align:center;font-weight:600}
+@media(min-width:600px){body{font-size:15px}h1{font-size:20px}small{font-size:13px}button{font-size:15px}main{padding:20px}fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.lebar{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<header><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lambang_Kabupaten_Garut.svg?width=200" alt="Lambang Kabupaten Garut"><h1>Surat Keterangan Sanggahan Imah Aing</h1>Pemerintah Desa Pasirlangu, Kecamatan Pakenjeng</header>
+<form id="f">
+<fieldset><legend>Data Surat</legend>
+<label>Nomor surat<input name="Nomor_Surat" required></label>
+<label>Tanggal surat<input name="Tanggal_Surat" type="date" required></label>
+<label>Nama Kepala Desa<input name="Nama_Kades" required></label>
+<label>Kode akses<input name="Kode" type="password" required></label>
+</fieldset>
+<fieldset><legend>Data Pemohon</legend>
+<label>Nama lengkap<input name="Nama" required></label>
+<label>NIK<input name="NIK" inputmode="numeric" pattern="\d{16}" maxlength="16" title="16 digit angka" required></label>
+<label>Nomor KK<input name="No_KK" inputmode="numeric" pattern="\d{16}" maxlength="16" title="16 digit angka" required></label>
+<label>Kampung<input name="Kampung" required></label>
+<label>RT<input name="RT" inputmode="numeric" pattern="\d{1,3}" required></label>
+<label>RW<input name="RW" inputmode="numeric" pattern="\d{1,3}" required></label>
+<label>ID Usulan Sapawarga<input name="ID_Usulan" placeholder="SWA..." required></label>
+</fieldset>
+<fieldset><legend>Hasil Peninjauan</legend>
+<label>Tanggal tinjau<input name="Tanggal_Tinjau" type="date" required></label>
+<label>Titik koordinat<input name="Koordinat" placeholder="lintang, bujur" required><small id="gps" role="status"></small><button type="button" class="kedua" id="ulang">Ambil ulang lokasi GPS</button></label>
+<label>Kemiringan lahan<input name="Kemiringan" placeholder="mis. landai, ±10 derajat" required></label>
+<label>Jarak dari tebing/lereng (meter)<input name="Jarak_Tebing" type="number" min="0" step="any" required></label>
+<div class="lebar" role="group" aria-label="Riwayat longsor">Riwayat longsor<br><small>Tanyakan kepada pemilik rumah atau tetangga. Centang semua yang sesuai.</small>
+<label class="cek"><input type="checkbox" class="rw" value="Tidak pernah terjadi longsor" data-tidak>Tidak pernah terjadi longsor</label>
+<label class="cek"><input type="checkbox" class="rw" value="Pernah longsor mengenai rumah">Pernah longsor mengenai rumah</label>
+<label class="cek"><input type="checkbox" class="rw" value="Pernah longsor di sekitar rumah">Pernah longsor di sekitar rumah</label>
+<label class="cek"><input type="checkbox" class="rw" value="Terdapat retakan tanah">Terdapat retakan tanah</label>
+<label>Keterangan tambahan (opsional)<input name="Ket_Riwayat" placeholder="mis. tahun 2024, jarak 50 m"><small>Isi tahun kejadian dan jaraknya bila pernah longsor.</small></label></div>
+<label>Indeks bahaya longsor di peta<select name="Hasil_Peta" required><option value="">Pilih hasil cek</option><option>Tidak tinggi</option><option>Tinggi</option></select></label>
+</fieldset>
+<button id="b">Simpan Data</button>
+<p id="pesan" role="status"></p>
+</form>
+</main>
+<script>
+// Ganti dengan URL Web App Apps Script (berakhiran /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxDOIzOZE54GIE_Slnr0dq7ZSol12vX_40hpya7e6rRED09d4w0lkkTtRlp71dOw1zG/exec';
+const f = document.getElementById('f'), b = document.getElementById('b'), p = document.getElementById('pesan');
+const rw = [...document.querySelectorAll('.rw')];
+rw.forEach(c => c.addEventListener('change', () => {
+  if (c.checked) rw.forEach(o => { if (o !== c && (o.hasAttribute('data-tidak') || c.hasAttribute('data-tidak'))) o.checked = false; });
+}));
+
+const tgl = f.elements.Tanggal_Tinjau, koor = f.elements.Koordinat, gps = document.getElementById('gps');
+tgl.addEventListener('click', () => { try { tgl.showPicker(); } catch (e) {} });
+function hariIni() {
+  const n = new Date();
+  tgl.value = new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function ambilLokasi() {
+  koor.value = '';
+  if (!navigator.geolocation) { gps.textContent = 'GPS tidak didukung. Isi manual.'; return; }
+  gps.textContent = 'Mencari lokasi...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const c = pos.coords;
+    koor.value = c.latitude.toFixed(6) + ', ' + c.longitude.toFixed(6);
+    gps.textContent = 'Akurasi ±' + Math.round(c.accuracy) + ' m. Pastikan Anda berada di rumah pemohon.';
+  }, () => { gps.textContent = 'Lokasi gagal diambil. Izinkan akses lokasi atau isi manual.'; },
+  { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+document.getElementById('ulang').addEventListener('click', ambilLokasi);
+hariIni(); ambilLokasi();
+
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  const pilih = rw.filter(c => c.checked).map(c => c.value);
+  if (!pilih.length) { p.textContent = 'Pilih riwayat longsor terlebih dahulu.'; return; }
+  d.Riwayat_Longsor = pilih.join('; ') + (d.Ket_Riwayat.trim() ? ' (' + d.Ket_Riwayat.trim() + ')' : '');
+  b.disabled = true; p.textContent = 'Menyimpan...';
+  // text/plain agar browser tidak mengirim preflight CORS
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+    .then(res => res.json())
+    .then(h => {
+      if (!h.ok) { p.textContent = h.pesan; return; }
+      // tanggal surat, nama Kades, dan kode akses dipertahankan
+      const tetap = ['Tanggal_Surat', 'Nama_Kades', 'Kode'];
+      f.reset(); tetap.forEach(n => f.elements[n].value = d[n]);
+      hariIni(); ambilLokasi();
+      p.textContent = 'Tersimpan. Status: ' + h.status;
+    })
+    .catch(() => { p.textContent = 'Gagal terhubung. Cek internet, lalu periksa Sheet sebelum mengirim ulang.'; })
+    .finally(() => { b.disabled = false; });
+});
+</script>
+</body>
+</html>
