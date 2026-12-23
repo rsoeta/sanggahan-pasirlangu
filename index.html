@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surat Keterangan Sanggahan - Desa Pasirlangu</title>
+<!-- Ganti NAMAAKUN dan NAMA-REPO dengan milik Anda -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Surat Keterangan Sanggahan Imah Aing">
+<meta property="og:description" content="Form pendataan Pemerintah Desa Pasirlangu, Kecamatan Pakenjeng, Kabupaten Garut.">
+<meta property="og:url" content="https://NAMAAKUN.github.io/NAMA-REPO/">
+<meta property="og:image" content="https://NAMAAKUN.github.io/NAMA-REPO/logo.png">
+<meta property="og:image:alt" content="Lambang Kabupaten Garut">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,13 +33,10 @@ button.kedua{background:#e3efe9;color:#0b6b45}button:disabled{opacity:.6}#pesan{
 </head>
 <body>
 <main>
-<header><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lambang_Kabupaten_Garut.svg?width=200" alt="Lambang Kabupaten Garut"><h1>Surat Keterangan Sanggahan Imah Aing</h1>Pemerintah Desa Pasirlangu, Kecamatan Pakenjeng</header>
+<header><img src="logo.png" alt="Lambang Kabupaten Garut"><h1>Surat Keterangan Sanggahan Imah Aing</h1>Pemerintah Desa Pasirlangu, Kecamatan Pakenjeng</header>
 <form id="f">
-<fieldset><legend>Data Surat</legend>
-<label>Nomor surat<input name="Nomor_Surat" required></label>
-<label>Tanggal surat<input name="Tanggal_Surat" type="date" required></label>
-<label>Nama Kepala Desa<input name="Nama_Kades" required></label>
-<label>Kode akses<input name="Kode" type="password" required></label>
+<fieldset><legend>Akses</legend>
+<label class="lebar">Kode akses<input name="Kode" type="password" required></label>
 </fieldset>
 <fieldset><legend>Data Pemohon</legend>
 <label>Nama lengkap<input name="Nama" required></label>
@@ -98,8 +105,8 @@ f.addEventListener('submit', e => {
     .then(res => res.json())
     .then(h => {
       if (!h.ok) { p.textContent = h.pesan; return; }
-      // tanggal surat, nama Kades, dan kode akses dipertahankan
-      const tetap = ['Tanggal_Surat', 'Nama_Kades', 'Kode'];
+      // kode akses dipertahankan untuk input berikutnya
+      const tetap = ['Kode'];
       f.reset(); tetap.forEach(n => f.elements[n].value = d[n]);
       hariIni(); ambilLokasi();
       p.textContent = 'Tersimpan. Status: ' + h.status;
